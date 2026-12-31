@@ -1,0 +1,19 @@
+services:
+  proxy:
+    build: .
+    init: true
+    restart: unless-stopped
+    environment:
+      BROWSERSTACK_USERNAME: ${BROWSERSTACK_USERNAME:?set it in .env}
+      BROWSERSTACK_ACCESS_KEY: ${BROWSERSTACK_ACCESS_KEY:?set it in .env}
+      # mcp-proxy runs with no auth at all if this is empty
+      MCP_PROXY_API_KEY: ${MCP_API_KEY:?set it in .env}
+
+  # No ports are published: the tunnel is the only way in.
+  tunnel:
+    image: cloudflare/cloudflared:2026.12.2
+    command: tunnel --no-autoupdate run
+    restart: unless-stopped
+    depends_on: [proxy]
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
